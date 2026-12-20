@@ -332,14 +332,12 @@ header p {
 /* Present */
 
 .present-wrap {
-    margin-top: 28px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 28px auto 0;
     position: relative;
-    z-index: 6;
-    opacity: 0;
-    transform: translateY(15px);
-    pointer-events: none;
-    transition: opacity 1s ease, transform 1s ease;
-}
 
 .present-wrap.available {
     opacity: 1;
@@ -579,7 +577,7 @@ footer {
 
     <header>
         <div class="eyebrow">A little Christmas surprise</div>
-        <h1>For you, <span class="gold">Rey.</span></h1>
+        <h1>For both the <span class="gold">nice and the naughty.</span></h1>
         <p>Some things deserve a little Christmas magic.</p>
     </header>
     <div class="music-player">
