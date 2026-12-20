@@ -537,6 +537,15 @@ footer {
     text-align: center;
 }
 
+.music-player {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
 @keyframes fadeUp {
     from {opacity: 0; transform: translateY(20px);}
     to {opacity: 1; transform: translateY(0);}
@@ -573,7 +582,9 @@ footer {
         <h1>For you, <span class="gold">Rey.</span></h1>
         <p>Some things deserve a little Christmas magic.</p>
     </header>
-
+    <div class="music-player">
+    <div id="youtubePlayer"></div>
+</div>
     <section class="tree-area">
 
         <!-- Click the tree to illuminate it -->
@@ -695,9 +706,29 @@ footer {
     </footer>
 
 </main>
-
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 
+let player;
+let youtubeReady = false;
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('youtubePlayer', {
+        videoId: 'hLf0-lro8X8',
+        playerVars: {
+            autoplay: 0,
+            controls: 1,
+            playsinline: 1,
+            rel: 0
+        },
+        events: {
+            onReady: function(event) {
+                youtubeReady = true;
+                console.log("Christmas music is ready!");
+            }
+        }
+    });
+}
 // Create falling snowflakes
 
 const snow = document.getElementById('snow');
@@ -719,90 +750,7 @@ for (let i = 0; i < 55; i++) {
 
 // Get elements
 
-// Christmas music: Jingle Bells
 
-let audioContext;
-let musicStarted = false;
-
-function playJingleBells() {
-
-    if (musicStarted) return;
-
-    musicStarted = true;
-
-    audioContext = new (
-        window.AudioContext || window.webkitAudioContext
-    )();
-
-    const notes = [
-        [659.25, 0.28],
-        [659.25, 0.28],
-        [659.25, 0.56],
-
-        [659.25, 0.28],
-        [659.25, 0.28],
-        [659.25, 0.56],
-
-        [659.25, 0.28],
-        [783.99, 0.28],
-        [523.25, 0.28],
-        [587.33, 0.28],
-        [659.25, 0.85],
-
-        [698.46, 0.28],
-        [698.46, 0.28],
-        [698.46, 0.28],
-        [698.46, 0.28],
-
-        [698.46, 0.28],
-        [659.25, 0.28],
-        [659.25, 0.28],
-        [659.25, 0.28],
-
-        [659.25, 0.28],
-        [587.33, 0.28],
-        [587.33, 0.28],
-        [659.25, 0.28],
-        [587.33, 0.56],
-        [783.99, 0.56]
-    ];
-
-    let startTime = audioContext.currentTime + 0.15;
-
-    notes.forEach(([frequency, duration]) => {
-
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        oscillator.type = "sine";
-        oscillator.frequency.value = frequency;
-
-        gain.gain.setValueAtTime(0, startTime);
-        gain.gain.linearRampToValueAtTime(
-            0.10,
-            startTime + 0.035
-        );
-
-        gain.gain.setValueAtTime(
-            0.10,
-            startTime + duration - 0.06
-        );
-
-        gain.gain.linearRampToValueAtTime(
-            0,
-            startTime + duration
-        );
-
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-
-        oscillator.start(startTime);
-        oscillator.stop(startTime + duration);
-
-        startTime += duration + 0.04;
-    });
-
-}
 
 const treeButton = document.getElementById('treeButton');
 const tree = document.getElementById('tree');
@@ -821,8 +769,14 @@ treeButton.addEventListener('click', () => {
 
     treeIsLit = true;
 
-    // Start Christmas music on the first click
-    playJingleBells();
+    
+
+    // Play actual YouTube recording
+if (youtubeReady && player) {
+    player.playVideo();
+} else {
+    console.log("YouTube player is still loading!");
+}
 
     tree.classList.add('lit');
     treeButton.classList.add('lit');
