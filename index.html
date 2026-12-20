@@ -332,9 +332,19 @@ header p {
 /* Present */
 
 .present-wrap {
-    margin-top: -1px;
+    margin-top: 28px;
     position: relative;
     z-index: 6;
+    opacity: 0;
+    transform: translateY(15px);
+    pointer-events: none;
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.present-wrap.available {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
 }
 
 .present-button {
@@ -621,24 +631,7 @@ footer {
 
         <!-- Christmas present -->
 
-        <div class="present-wrap">
-
-            <button class="present-button" id="presentButton"
-                    aria-label="Open your Christmas present"
-                    disabled>
-
-                <div class="gift">
-                    <div class="gift-lid"></div>
-                    <div class="ribbon-vertical"></div>
-                    <div class="ribbon-horizontal"></div>
-                    <div class="bow">✿</div>
-                </div>
-
-                <div class="gift-label">A little gift for you</div>
-
-            </button>
-
-        </div>
+        
 
     </section>
 
@@ -662,6 +655,25 @@ footer {
         <div class="signature">With love ♡</div>
 
     </section>
+
+    <div class="present-wrap">
+
+            <button class="present-button" id="presentButton"
+                    aria-label="Open your Christmas present"
+                    disabled>
+
+                <div class="gift">
+                    <div class="gift-lid"></div>
+                    <div class="ribbon-vertical"></div>
+                    <div class="ribbon-horizontal"></div>
+                    <div class="bow">✿</div>
+                </div>
+
+                <div class="gift-label">A little gift for you</div>
+
+            </button>
+
+        </div>
 
     <!-- Appears only after clicking the present -->
 
@@ -707,6 +719,91 @@ for (let i = 0; i < 55; i++) {
 
 // Get elements
 
+// Christmas music: Jingle Bells
+
+let audioContext;
+let musicStarted = false;
+
+function playJingleBells() {
+
+    if (musicStarted) return;
+
+    musicStarted = true;
+
+    audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+    )();
+
+    const notes = [
+        [659.25, 0.28],
+        [659.25, 0.28],
+        [659.25, 0.56],
+
+        [659.25, 0.28],
+        [659.25, 0.28],
+        [659.25, 0.56],
+
+        [659.25, 0.28],
+        [783.99, 0.28],
+        [523.25, 0.28],
+        [587.33, 0.28],
+        [659.25, 0.85],
+
+        [698.46, 0.28],
+        [698.46, 0.28],
+        [698.46, 0.28],
+        [698.46, 0.28],
+
+        [698.46, 0.28],
+        [659.25, 0.28],
+        [659.25, 0.28],
+        [659.25, 0.28],
+
+        [659.25, 0.28],
+        [587.33, 0.28],
+        [587.33, 0.28],
+        [659.25, 0.28],
+        [587.33, 0.56],
+        [783.99, 0.56]
+    ];
+
+    let startTime = audioContext.currentTime + 0.15;
+
+    notes.forEach(([frequency, duration]) => {
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(
+            0.10,
+            startTime + 0.035
+        );
+
+        gain.gain.setValueAtTime(
+            0.10,
+            startTime + duration - 0.06
+        );
+
+        gain.gain.linearRampToValueAtTime(
+            0,
+            startTime + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + duration);
+
+        startTime += duration + 0.04;
+    });
+
+}
+
 const treeButton = document.getElementById('treeButton');
 const tree = document.getElementById('tree');
 const lightsHint = document.getElementById('lightsHint');
@@ -724,6 +821,9 @@ treeButton.addEventListener('click', () => {
 
     treeIsLit = true;
 
+    // Start Christmas music on the first click
+    playJingleBells();
+
     tree.classList.add('lit');
     treeButton.classList.add('lit');
     treeButton.setAttribute('aria-pressed', 'true');
@@ -739,9 +839,13 @@ treeButton.addEventListener('click', () => {
     // Enable the present
 
     setTimeout(() => {
-        presentButton.disabled = false;
-        presentButton.style.animation = 'fadeUp 1s ease both';
-    }, 1500);
+
+    presentButton.disabled = false;
+
+    document.querySelector('.present-wrap')
+        .classList.add('available');
+
+}, 1500);
 
 });
 
